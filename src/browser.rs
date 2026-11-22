@@ -104,7 +104,14 @@ impl Browser {
             .new_page("about:blank")
             .await
             .map_err(|e| format!("could not open a tab: {e}"))?;
-        let guard_task = self.intercept(&page).await;
+        // without the request checks the tab must not load anything
+        let guard_task = match self.intercept(&page).await {
+            Ok(t) => t,
+            Err(e) => {
+                let _ = page.close().await;
+                return Err(e);
+            }
+        };
         let out = async {
             page.set_user_agent(self.user_agent.as_str())
                 .await
@@ -130,29 +137,28 @@ impl Browser {
             Ok(Rendered { final_url, html })
         }
         .await;
-        if let Some(t) = guard_task {
-            t.abort();
-        }
+        guard_task.abort();
         let _ = page.close().await;
         out
     }
 
-    /// Pauses every request of the page, lets through only public http(s) addresses.
-    async fn intercept(&self, page: &Page) -> Option<JoinHandle<()>> {
-        let mut events = match page.event_listener::<EventRequestPaused>().await {
-            Ok(ev) => ev,
-            Err(e) => {
-                warn!("request interception unavailable: {e}");
-                return None;
-            }
-        };
-        if let Err(e) = page.execute(EnableParams::default()).await {
+    /// Pauses every request of the page, lets through only public http(s) addresses. Fails when
+    /// the requests cannot be paused, so a page is never loaded unchecked.
+    async fn intercept(&self, page: &Page) -> Result<JoinHandle<()>, String> {
+        let unavailable = |e: chromiumoxide::error::CdpError| {
             warn!("request interception unavailable: {e}");
-            return None;
-        }
+            "the browser could not check the page's requests".to_string()
+        };
+        let mut events = page
+            .event_listener::<EventRequestPaused>()
+            .await
+            .map_err(unavailable)?;
+        page.execute(EnableParams::default())
+            .await
+            .map_err(unavailable)?;
         let page = page.clone();
         let allow = self.allow_private.clone();
-        Some(tokio::spawn(async move {
+        Ok(tokio::spawn(async move {
             // one address check per host and tab
             let mut verdicts: std::collections::HashMap<String, bool> = Default::default();
             while let Some(ev) = events.next().await {
@@ -344,5 +350,46 @@ impl TempDir {
 impl Drop for TempDir {
     fn drop(&mut self) {
         let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn tab_requests_follow_the_address_rules() {
+        let mut v = Default::default();
+        for bad in [
+            "http://127.0.0.1:9222/json",
+            "http://[::1]/",
+            "http://169.254.169.254/latest/meta-data/",
+            "http://2130706433/",
+            "file:///etc/passwd",
+            "ftp://192.0.2.1/",
+            "ws://127.0.0.1/",
+            "chrome://settings/",
+            "view-source:http://127.0.0.1/",
+            "not a url",
+        ] {
+            assert!(
+                !request_allowed(bad, &[], &mut v).await,
+                "{bad} must be refused"
+            );
+        }
+        for ok in ["data:text/plain,x", "about:blank", "http://1.1.1.1/"] {
+            assert!(
+                request_allowed(ok, &[], &mut v).await,
+                "{ok} must be allowed"
+            );
+        }
+        assert!(
+            request_allowed(
+                "http://127.0.0.1/",
+                &["127.0.0.1".into()],
+                &mut Default::default()
+            )
+            .await
+        );
     }
 }
