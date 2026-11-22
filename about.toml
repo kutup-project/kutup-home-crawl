@@ -1,0 +1,24 @@
+# Input for cargo-about, which writes the Rust part of THIRD-PARTY-LICENSES (see README).
+# Only what ends up in the released binary: normal dependencies for the Linux targets.
+targets = ["x86_64-unknown-linux-musl", "x86_64-unknown-linux-gnu"]
+ignore-build-dependencies = true
+ignore-dev-dependencies = true
+
+# Licences accepted in the dependency graph; a new one makes the generation fail on purpose.
+accepted = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "MPL-2.0",
+    "Unicode-3.0",
+    "Zlib",
+    "CDLA-Permissive-2.0",
+    "0BSD",
+]
+
+# the project itself; left out of the output by about.hbs
+[kutup-crawl]
+accepted = ["AGPL-3.0-only"]

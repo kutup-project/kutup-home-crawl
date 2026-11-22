@@ -1,0 +1,51 @@
+THIRD-PARTY LICENSES: kutup-crawl
+=================================
+
+kutup-crawl itself is licensed under AGPL-3.0-only (see LICENSE). The released binary also
+contains the Rust crates listed below, each under its own licence. This file is generated;
+do not edit it by hand. To regenerate it after a dependency change (cargo-about 0.9):
+
+    cargo about generate --locked about.hbs -o THIRD-PARTY-LICENSES
+
+Not part of the binary, installed separately and run as programs: Chromium (BSD-3-Clause and
+others) and poppler-utils (GPL-2.0-only OR GPL-3.0-only).
+
+Crates under the Mozilla Public License 2.0
+-------------------------------------------
+
+The following crates are used unmodified under MPL-2.0. Their source code is available at
+the listed address (and from https://crates.io under the same name and version):
+
+{{#each licenses}}
+{{#if (eq id "MPL-2.0")}}
+{{#each used_by}}
+  - {{crate.name}} {{crate.version}}: {{#if crate.repository}}{{{crate.repository}}}{{else}}https://crates.io/crates/{{crate.name}}{{/if}}
+{{/each}}
+{{/if}}
+{{/each}}
+
+Overview
+--------
+
+{{#each overview}}
+{{#unless (eq id "AGPL-3.0-only")}}
+  - {{{name}}} ({{id}}): {{count}}
+{{/unless}}
+{{/each}}
+
+Licence texts
+-------------
+{{#each licenses}}
+{{#unless (eq id "AGPL-3.0-only")}}
+
+--------------------------------------------------------------------------------
+{{{name}}} ({{id}})
+
+Used by:
+{{#each used_by}}
+  - {{crate.name}} {{crate.version}}: {{#if crate.repository}}{{{crate.repository}}}{{else}}https://crates.io/crates/{{crate.name}}{{/if}}
+{{/each}}
+
+{{{text}}}
+{{/unless}}
+{{/each}}
