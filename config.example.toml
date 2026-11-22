@@ -1,0 +1,51 @@
+# kutup-crawl configuration. Every key is optional; the values shown are the defaults
+# unless marked "example". The API key comes from the environment: KUTUP_CRAWL_API_KEY.
+
+listen = "127.0.0.1:3002"
+db = "/var/lib/kutup-crawl/kutup-crawl.db"
+
+[fetch]
+# user_agent = "Mozilla/5.0 … kutup-crawl/0.1.0"
+timeout_secs = 20
+max_bytes = 25000000
+concurrency = 8
+# hosts that may resolve to private addresses (everything else must be public)
+allow_private_hosts = []
+
+[browser]
+enabled = true
+executable = ""        # empty = chromium / chromium-browser / google-chrome from PATH
+no_sandbox = false     # true when running in a container without user namespaces
+max_pages = 2
+idle_secs = 120        # the browser stops after this long without a page
+timeout_secs = 30
+settle_ms = 1000       # extra wait after the load event
+
+[search]
+searxng_url = "http://192.0.2.10:8888"   # example; empty disables /v2/search
+engines = ""
+language = "auto"
+timeout_secs = 15
+
+[cache]
+default_max_age_secs = 172800   # used when a request sends no maxAge (2 days)
+keep_secs = 604800              # cached pages are deleted after 7 days
+
+[crawl]
+max_pages = 200
+max_depth = 5
+concurrency = 2
+respect_robots = true
+keep_secs = 86400               # finished crawls are deleted after a day
+max_map_links = 5000
+
+[pdf]
+enabled = true
+pdftotext = "pdftotext"   # poppler-utils
+pdftoppm = "pdftoppm"
+pdfinfo = "pdfinfo"
+timeout_secs = 30
+max_text_pages = 300
+max_images = 4            # pages per /v2/pdf/pages request
+image_max_px = 1400       # longer side of a rendered page
+jpeg_quality = 80
