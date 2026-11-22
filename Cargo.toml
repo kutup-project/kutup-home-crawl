@@ -2,8 +2,10 @@
 name = "kutup-crawl"
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.89"
 description = "Small self-hosted web reader for LLM tools: scrape, search, map and crawl with a Firecrawl-compatible API"
 license = "AGPL-3.0-only"
+publish = false
 
 [dependencies]
 anyhow = "1"
