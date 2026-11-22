@@ -324,4 +324,65 @@ mod tests {
             "docs go with the crawl"
         );
     }
+
+    /// A database written by the previous sqlx line (0.8.6, at commit 93a032a: one scrape and
+    /// one crawl against a local test site) must open as it is: the applied migrations still
+    /// match their recorded checksums and the rows read back.
+    #[tokio::test]
+    async fn opens_a_database_written_with_sqlx_0_8() {
+        let dir = std::env::temp_dir().join(format!("kutup-crawl-sqlx08-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("old.db");
+
+        let raw = SqlitePoolOptions::new()
+            .max_connections(1)
+            .connect_with(
+                SqliteConnectOptions::new()
+                    .filename(&path)
+                    .create_if_missing(true),
+            )
+            .await
+            .unwrap();
+        sqlx::raw_sql(include_str!("../tests/fixtures/sqlx-0.8.sql"))
+            .execute(&raw)
+            .await
+            .unwrap();
+        raw.close().await;
+
+        let pool = open(&path).await.expect("migrations validate");
+        let applied: Vec<(i64, bool)> =
+            sqlx::query_as("SELECT version, success FROM _sqlx_migrations ORDER BY version")
+                .fetch_all(&pool)
+                .await
+                .unwrap();
+        assert_eq!(applied, vec![(1, true), (2, true)], "nothing re-applied");
+
+        let p = page(&pool, "http://localhost:8000/", 0)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            (p.status, p.rendered, p.fetched_at),
+            (200, false, 1795370193)
+        );
+        assert!(p.body.contains("<h1>Hello</h1>") && p.meta.is_none());
+
+        let id = "f60fdcc7-1869-493b-b89e-0ff5976f6de6";
+        let c = crawl(&pool, id).await.unwrap().unwrap();
+        assert_eq!(
+            (c.status.as_str(), c.total, c.completed, c.error),
+            ("completed", 2, 2, None)
+        );
+        let docs = docs(&pool, id, 0, 10).await.unwrap();
+        assert_eq!(docs.len(), 2);
+        assert!(docs[1].contains("# Page A"));
+
+        // and it stays writable
+        put_pdf(&pool, "http://localhost:8000/x.pdf", "u", b"%PDF-", 1)
+            .await
+            .unwrap();
+        pool.close().await;
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

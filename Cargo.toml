@@ -2,7 +2,7 @@
 name = "kutup-crawl"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.89"
+rust-version = "1.94"
 description = "Small self-hosted web reader for LLM tools: scrape, search, map and crawl with a Firecrawl-compatible API"
 license = "AGPL-3.0-only"
 publish = false
@@ -21,7 +21,7 @@ dom_query = "0.29"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"
-sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "sqlite", "migrate", "macros"] }
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "sqlite-bundled", "migrate", "macros"] }
 texting_robots = "0.2"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "signal", "sync", "fs", "process"] }
 toml = "0.8"
