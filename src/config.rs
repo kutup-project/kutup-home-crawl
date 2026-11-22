@@ -240,4 +240,17 @@ mod tests {
             "unknown keys are refused"
         );
     }
+
+    /// The shipped example must load as it is and spell out the defaults.
+    #[test]
+    fn example_config_is_the_defaults() {
+        let path = Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/config.example.toml"));
+        let example = Config::load(path).unwrap();
+        let defaults: Config = toml::from_str("").unwrap();
+        assert_eq!(format!("{example:?}"), format!("{defaults:?}"));
+        assert!(
+            example.search.searxng_url.is_empty(),
+            "no placeholder address"
+        );
+    }
 }

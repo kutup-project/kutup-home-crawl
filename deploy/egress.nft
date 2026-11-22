@@ -1,8 +1,24 @@
-# Defense in depth for kutup-crawl: its user (and Chromium, which runs as it) may not open
-# connections to private networks, except SearXNG and DNS. The service checks addresses
-# itself; this also covers what the browser could do around those checks (WebSockets, DNS
-# rebinding). The two addresses below are placeholders: replace them with your own DNS
-# resolver and SearXNG instance. Load with: nft -f /etc/kutup-crawl/egress.nft
+# TEMPLATE: EDIT BEFORE LOADING. As shipped, this file blocks DNS for kutup-crawl on any host
+# whose resolver is on a private or loopback address (which is the usual case), because the two
+# accept rules below point at placeholder addresses from the documentation range 192.0.2.0/24:
+#
+#   192.0.2.53  -> the DNS resolver this host uses (see /etc/resolv.conf; 127.0.0.53 with
+#                  systemd-resolved; one rule per resolver). Without it the service cannot
+#                  resolve any name. Delete the rule if the resolver has a public address.
+#   192.0.2.10  -> your SearXNG instance and its port (search.searxng_url). Delete the rule if
+#                  search is not used or SearXNG has a public address.
+#
+# Hosts listed in fetch.allow_private_hosts need an accept rule of their own as well.
+#
+# What it is: optional defense in depth. The user "kutup-crawl" (and Chromium, which runs as
+# it) may not open connections to private networks, except to the addresses accepted below.
+# The service checks addresses itself; these rules also cover what the browser could do around
+# those checks (WebSockets, DNS rebinding). The user must exist before the file is loaded.
+#
+# Check:  nft -c -f /etc/kutup-crawl/egress.nft
+# Load:   nft -f /etc/kutup-crawl/egress.nft     (loading again replaces the table)
+# Keep across reboots: add  include "/etc/kutup-crawl/egress.nft"  to /etc/nftables.conf and
+# enable nftables.service, or load it from a systemd unit of your own.
 table inet kutup_crawl_egress
 delete table inet kutup_crawl_egress
 table inet kutup_crawl_egress {

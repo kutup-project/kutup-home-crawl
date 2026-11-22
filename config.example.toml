@@ -1,5 +1,7 @@
-# kutup-crawl configuration. Every key is optional; the values shown are the defaults
-# unless marked "example". The API key comes from the environment: KUTUP_CRAWL_API_KEY.
+# kutup-crawl configuration. Path: first command-line argument, else $KUTUP_CRAWL_CONFIG, else
+# /etc/kutup-crawl/config.toml. Every key is optional and the values shown are the defaults, so
+# this file can be used as it is. Unknown keys are refused. The API keys come from the
+# environment: KUTUP_CRAWL_API_KEY (several keys separated by commas; unset = no authentication).
 
 listen = "127.0.0.1:3002"
 db = "/var/lib/kutup-crawl/kutup-crawl.db"
@@ -22,7 +24,9 @@ timeout_secs = 30
 settle_ms = 1000       # extra wait after the load event
 
 [search]
-searxng_url = "http://192.0.2.10:8888"   # example; empty disables /v2/search
+# Base URL of your SearXNG instance (its JSON format must be enabled). Empty = /v2/search is
+# switched off. Example: searxng_url = "http://192.0.2.10:8888"
+searxng_url = ""
 engines = ""
 language = "auto"
 timeout_secs = 15
