@@ -253,7 +253,7 @@ async fn pdf_pages(State(st): State<AppState>, body: Option<Json<PdfPagesBody>>)
 
 // --- crawl ---
 
-/// The address clients used to reach us (behind Caddy: X-Forwarded-*).
+/// The address clients used to reach us (behind a reverse proxy: X-Forwarded-*).
 fn base_url(headers: &HeaderMap) -> String {
     let get = |name: &str| headers.get(name).and_then(|v| v.to_str().ok());
     let host = get("x-forwarded-host")

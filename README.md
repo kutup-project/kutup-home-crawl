@@ -1,4 +1,16 @@
+<div align="center">
+
+<img src="docs/kutup-mark.svg" alt="Kutup Home" width="96" />
+
 # kutup-crawl
+
+**Web pages to clean Markdown for LLM tools, behind a Firecrawl-compatible API, with search through SearXNG.**
+
+![Rust](https://img.shields.io/badge/Rust-1.94-000000?logo=rust) ![SQLite](https://img.shields.io/badge/SQLite-embedded-003B57?logo=sqlite) ![License](https://img.shields.io/badge/License-AGPL--3.0--only-green)
+
+</div>
+
+---
 
 A small self-hosted web reader for LLM tools: turns pages into clean Markdown, searches through
 SearXNG, maps and crawls sites. It speaks a subset of the **Firecrawl v2 API**, so existing
@@ -11,8 +23,8 @@ needs nothing from the others. Within Kutup Home,
 The repository is called `kutup-home-crawl`; the program, its package, user and paths are called
 `kutup-crawl`.
 
-**Status:** early (0.1.0). It is in use in the author's own setup, there are no packaged
-releases (build it from source), and config keys or details of the API may still change.
+> **Status:** early (0.1.0). It is in use in the author's own setup, there are no packaged
+> releases (build it from source), and config keys or details of the API may still change.
 
 - **One binary, SQLite, no queue servers.** About 40 MB of memory while idle.
 - **Headless Chromium only when needed.** Pages are downloaded directly first; a page that looks
@@ -256,4 +268,4 @@ with kutup-crawl.
 
 **AGPL-3.0-only** — Copyright (c) 2026 Alperen Albayrak. See [LICENSE](LICENSE).
 
-The Kutup name and logo are not granted by the AGPL; see [TRADEMARK.md](https://github.com/kutupbt/kutup/blob/main/TRADEMARK.md) in the main repository.
+The Kutup names and the three-diamond mark are not granted by the AGPL; see [TRADEMARK.md](TRADEMARK.md).
