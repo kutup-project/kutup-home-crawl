@@ -17,9 +17,9 @@ SearXNG, maps and crawls sites. It speaks a subset of the **Firecrawl v2 API**, 
 clients (`firecrawl-mcp`, the Firecrawl SDKs) work by pointing them at it.
 
 kutup-crawl is part of **Kutup Home**, a set of self-hosted apps by the author of
-[Kutup](https://github.com/kutupbt/kutup). Each app can be used alone, and so can this one: it
+[Kutup](https://github.com/kutup-project/kutup). Each app can be used alone, and so can this one: it
 needs nothing from the others. Within Kutup Home,
-[kutup-home-ai-chat](https://github.com/kutupbt/kutup-home-ai-chat) uses it to fetch web pages.
+[kutup-home-ai-chat](https://github.com/kutup-project/kutup-home-ai-chat) uses it to fetch web pages.
 The repository is called `kutup-home-crawl`; the program, its package, user and paths are called
 `kutup-crawl`.
 

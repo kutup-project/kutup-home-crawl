@@ -4,7 +4,7 @@
 
 Please do not open a public issue for a security problem. Report it privately through GitHub:
 on the repository page open **Security → Report a vulnerability**
-(<https://github.com/kutupbt/kutup-home-crawl/security/advisories/new>). This opens a private
+(<https://github.com/kutup-project/kutup-home-crawl/security/advisories/new>). This opens a private
 advisory that only the maintainer can see.
 
 Useful in a report: the version or commit, the configuration that matters (without secrets), and
