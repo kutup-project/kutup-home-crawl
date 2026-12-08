@@ -1,0 +1,14 @@
+# kutup-crawl in a container: the image's /etc/kutup-crawl/config.toml, and the file that
+# deploy/compose/compose.yaml mounts in its place. Only the keys that differ from the defaults
+# are set; every other key from config.example.toml (also in the image:
+# /usr/share/doc/kutup-crawl/) can be added, for example search.searxng_url.
+
+# all addresses inside the container; compose.yaml publishes the port on 127.0.0.1 only
+listen = "0.0.0.0:3002"
+db = "/var/lib/kutup-crawl/kutup-crawl.db"
+
+[browser]
+# Chromium's own sandbox needs user namespaces, which Docker's default seccomp profile does not
+# allow. The container (unprivileged user, no capabilities, read-only root) is the boundary
+# instead; the address checks still apply to every request of a tab.
+no_sandbox = true

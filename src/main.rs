@@ -5,6 +5,7 @@
 //! Pages that need JavaScript are rendered in headless Chromium, started on demand.
 //!
 //! Usage: kutup-crawl [CONFIG]   (default /etc/kutup-crawl/config.toml)
+//!        kutup-crawl --help | --version
 
 mod api;
 mod browser;
@@ -64,7 +65,11 @@ fn main() -> anyhow::Result<()> {
         .or_else(|| std::env::var_os("KUTUP_CRAWL_CONFIG").map(PathBuf::from))
         .unwrap_or_else(|| "/etc/kutup-crawl/config.toml".into());
     if path.as_os_str() == "-h" || path.as_os_str() == "--help" {
-        println!("usage: kutup-crawl [CONFIG]");
+        println!("usage: kutup-crawl [CONFIG]\n       kutup-crawl --help | --version");
+        return Ok(());
+    }
+    if path.as_os_str() == "-V" || path.as_os_str() == "--version" {
+        println!("kutup-crawl {}", env!("CARGO_PKG_VERSION"));
         return Ok(());
     }
     tracing_subscriber::fmt()

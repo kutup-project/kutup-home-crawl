@@ -1,0 +1,7 @@
+.git
+target
+target-musl
+*.db
+*.db-shm
+*.db-wal
+/config.toml

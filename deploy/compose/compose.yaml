@@ -1,0 +1,32 @@
+# kutup-crawl with Docker Compose. Next to this file:
+#   - config.toml, made from deploy/compose/config.toml (the image's own configuration); add
+#     search.searxng_url and other keys from config.example.toml there
+#   - .env with KUTUP_CRAWL_API_KEY=… (mode 600); without it the API needs no key
+# Then:
+#   docker compose up -d
+#   curl -s localhost:3002/health
+# The port is published on 127.0.0.1 only: let only the machines that use it reach it (a
+# reverse proxy, or a private address in place of 127.0.0.1).
+services:
+  crawl:
+    image: ghcr.io/kutup-project/kutup-home-crawl:0.1.0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3002:3002"
+    environment:
+      KUTUP_CRAWL_API_KEY: ${KUTUP_CRAWL_API_KEY:-}
+    volumes:
+      - ./config.toml:/etc/kutup-crawl/config.toml:ro
+      - data:/var/lib/kutup-crawl
+    # Chromium's profile and shared memory (it runs with --disable-dev-shm-usage, so /dev/shm
+    # can stay small) and the PDF copies for poppler
+    tmpfs:
+      - /tmp
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    # like MemoryMax in the systemd unit: a runaway page can't take the whole machine
+    mem_limit: 1g
+volumes:
+  data:
