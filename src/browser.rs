@@ -313,6 +313,8 @@ fn find_executable(configured: &str) -> Option<PathBuf> {
             "chromium-browser",
             "google-chrome",
             "google-chrome-stable",
+            // the browser without a desktop (Debian's chromium-headless-shell): what the image has
+            "chromium-headless-shell",
         ]
     } else {
         vec![configured]

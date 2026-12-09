@@ -1,0 +1,4 @@
+# The context of deploy/release.Dockerfile: only what scripts/build-dist.sh left in dist/.
+*
+!dist/
+!deploy/compose/config.toml

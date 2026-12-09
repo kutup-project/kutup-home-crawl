@@ -8,22 +8,16 @@
 #   LICENSE, THIRD-PARTY-LICENSES, README.md
 #
 # Usage: scripts/build-dist.sh SOURCE_DIR OUT_DIR
-# Needs only Docker: Rust runs in the official rust:1-alpine image. The release workflow and
-# install.sh both build this way. Chromium and poppler-utils are not part of the build; they
-# are installed on the machine that runs kutup-crawl.
+# Needs only Docker: the Dockerfile's dist stage builds it, from the same layers as the image.
+# The release workflow and install.sh both build this way. BUILD_FLAGS: more flags for
+# docker build (the release workflow's layer cache).
 set -eu
 
 src=$(cd "$1" && pwd)
 out=$2
 
-docker run --rm -v "$src":/src -w /src -e CARGO_TARGET_DIR=/src/target-musl rust:1-alpine sh -c '
-  set -e
-  apk add --no-cache musl-dev >/dev/null
-  cargo build --release --locked
-'
-
 mkdir -p "$out"
-cp "$src/target-musl/release/kutup-crawl" "$out/"
-cp "$src/config.example.toml" "$src/deploy/kutup-crawl.service" "$src/deploy/egress.nft" \
-  "$src/LICENSE" "$src/THIRD-PARTY-LICENSES" "$src/README.md" "$out/"
+rm -rf "$out/web"
+# shellcheck disable=SC2086 # BUILD_FLAGS is a list of flags
+DOCKER_BUILDKIT=1 docker build ${BUILD_FLAGS:-} --target dist --output "type=local,dest=$out" "$src"
 "$out/kutup-crawl" --version

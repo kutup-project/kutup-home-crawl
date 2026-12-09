@@ -81,8 +81,9 @@ To run (Linux; other Unix systems are untested). `install.sh` installs Chromium 
 with apt-get on Debian, and the container image includes both:
 
 - **Chromium**, optional: only for pages that need JavaScript. The program looks for `chromium`,
-  `chromium-browser`, `google-chrome` or `google-chrome-stable` in `PATH`, or uses
-  `browser.executable`. Without it set `browser.enabled = false`; pages are then only downloaded.
+  `chromium-browser`, `google-chrome`, `google-chrome-stable` or `chromium-headless-shell` in
+  `PATH`, or uses `browser.executable`. Without it set `browser.enabled = false`; pages are then
+  only downloaded.
 - **poppler-utils**, optional: `pdftotext`, `pdfinfo` and `pdftoppm` are run for PDFs. Without
   them set `pdf.enabled = false`.
 - **A SearXNG instance** with the JSON format enabled (`search: formats: [html, json]` in its

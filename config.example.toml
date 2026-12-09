@@ -16,7 +16,7 @@ allow_private_hosts = []
 
 [browser]
 enabled = true
-executable = ""        # empty = chromium / chromium-browser / google-chrome from PATH
+executable = ""        # empty = chromium / chromium-browser / google-chrome / chromium-headless-shell from PATH
 no_sandbox = false     # true when running in a container without user namespaces
 max_pages = 2
 idle_secs = 120        # the browser stops after this long without a page

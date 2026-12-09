@@ -145,7 +145,7 @@ case " $os_id " in
     ;;
   *)
     found=
-    for c in chromium chromium-browser google-chrome google-chrome-stable; do
+    for c in chromium chromium-browser google-chrome google-chrome-stable chromium-headless-shell; do
       command -v "$c" >/dev/null 2>&1 && found=1
     done
     [ -n "$found" ] || say "Note: no Chromium found. Install chromium (or google-chrome) for pages that need JavaScript, or set browser.enabled = false in $CONFIG."
